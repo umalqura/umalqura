@@ -20,6 +20,18 @@ describe('Date conversion', () => {
         expect(hd).toBe(30);
     });
 
+    // jest.config.js runs the tests in Cairo time, where summer time began on April 28, 2023
+    it('gregorianToHijri() - midnight in summer time', () => {
+        expect(UmAlQuraStatic.gregorianToHijri(new Date(2023, 3, 28))).toEqual({ hy: 1444, hm: 10, hd: 8 });
+        expect(UmAlQuraStatic.gregorianToHijri(new Date(2023, 3, 29))).toEqual({ hy: 1444, hm: 10, hd: 9 });
+        expect(UmAlQuraStatic.gregorianToHijri(new Date(2023, 5, 28))).toEqual({ hy: 1444, hm: 12, hd: 10 });
+    });
+
+    it('getDayOfYear() - summer time', () => {
+        expect(UmAlQuraStatic.getDayOfYear(new Date(2023, 3, 27, 12))).toBe(272);
+        expect(UmAlQuraStatic.getDayOfYear(new Date(2023, 3, 29, 12))).toBe(274);
+    });
+
     it('hijriToGregorian()', () => {
         const { gy, gm, gd } = UmAlQuraStatic.hijriToGregorian(1440, 10, 30);
 
