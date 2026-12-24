@@ -93,7 +93,7 @@ class UmAlQuraStatic {
             daysPerThisMonth = 29 + (b & 1);
             mh1++;
         }
-        dh1 += Math.trunc(nDays);
+        dh1 += nDays;
 
         return {
             hy: yh1,
@@ -467,7 +467,7 @@ class UmAlQuraStatic {
             case DatePart.Day:
                 return hd;
             case DatePart.DayOfYear:
-                return Math.trunc(this._getAbsoluteDateUmAlQura(hy, hm, hd) - this._getAbsoluteDateUmAlQura(hy, 1, 1) + 1);
+                return this._getAbsoluteDateUmAlQura(hy, hm, hd) - this._getAbsoluteDateUmAlQura(hy, 1, 1) + 1;
         }
     }
 
@@ -481,7 +481,7 @@ class UmAlQuraStatic {
 
     private static _getAbsoluteDateUmAlQura(hy: number, hm: number, hd: number) {
         const { gy, gm, gd } = this.hijriToGregorian(hy, hm, hd);
-        return new Date(gy, gm, gd).getTime() / this.millisPerDay;
+        return Date.UTC(gy, gm, gd) / this.millisPerDay;
     }
 
     private static _checkYearRange(hy: number) {
@@ -508,8 +508,13 @@ class UmAlQuraStatic {
         }
     }
 
+    // Counts calendar days, because a local day is not always 24 hours long where summer time is used.
     private static _dayDiff(date: Date, other: Date) {
-        return (date.getTime() - other.getTime()) / (1000 * 60 * 60 * 24);
+        return (this._getUtcMidnight(date) - this._getUtcMidnight(other)) / this.millisPerDay;
+    }
+
+    private static _getUtcMidnight(date: Date) {
+        return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
     }
 
     private static _initDateMapping() {
